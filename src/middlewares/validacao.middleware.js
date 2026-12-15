@@ -9,6 +9,13 @@
 //   validarParticipante — nome obrigatório; email com formato válido.
 //   validarInscricao    — participanteId e eventoId inteiros válidos.
 
+const falhar = (res, erros) => res.status(400).json({ erros });
+const texto = (v) => typeof v === 'string' && v.trim().length > 0;
+const inteiroPositivo = (v) =>
+  (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) &&
+  Number.isInteger(Number(v)) &&
+  Number(v) > 0;
+
 export function validarLocal(req, res, next) {
   const erros = [];
   if (!texto(req.body?.nome)) erros.push('nome é obrigatório');
