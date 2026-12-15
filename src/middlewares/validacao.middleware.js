@@ -10,22 +10,43 @@
 //   validarInscricao    — participanteId e eventoId inteiros válidos.
 
 export function validarLocal(req, res, next) {
+  const erros = [];
+  if (!texto(req.body?.nome)) erros.push('nome é obrigatório');
+  if (!texto(req.body?.cidade)) erros.push('cidade é obrigatória');
+  if (erros.length) return falhar(res, erros);
   // TODO: validar req.body.{nome, cidade}
   next();
 }
 
 export function validarEvento(req, res, next) {
+  const { titulo, data, vagas, localId } = req.body ?? {};
+  const erros = [];
+  if (!texto(titulo)) erros.push('titulo é obrigatório');
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(`${data}T00:00:00Z`)) || new Date(`${data}T00:00:00Z`).toISOString().slice(0, 10) !== data) erros.push('data deve estar no formato AAAA-MM-DD');
+  if (!inteiroPositivo(vagas)) erros.push('vagas deve ser um inteiro maior que zero');
+  if (!inteiroPositivo(localId)) erros.push('localId deve ser um inteiro válido');
+  if (erros.length) return falhar(res, erros);
   // TODO: validar req.body.{titulo, data, vagas, localId}
   next();
 }
 
 // ── BÔNUS ──
 export function validarParticipante(req, res, next) {
+  const { nome, email } = req.body ?? {};
+  const erros = [];
+  if (!texto(nome)) erros.push('nome é obrigatório');
+  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) erros.push('email inválido');
+  if (erros.length) return falhar(res, erros);
   // TODO: validar req.body.{nome, email}
   next();
 }
 
 export function validarInscricao(req, res, next) {
+  const { participanteId, eventoId } = req.body ?? {};
+  const erros = [];
+  if (!inteiroPositivo(participanteId)) erros.push('participanteId deve ser um inteiro válido');
+  if (!inteiroPositivo(eventoId)) erros.push('eventoId deve ser um inteiro válido');
+  if (erros.length) return falhar(res, erros);
   // TODO: validar req.body.{participanteId, eventoId}
   next();
 }
